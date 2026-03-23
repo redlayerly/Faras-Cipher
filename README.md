@@ -7,6 +7,10 @@
 
 Faras (Arabic for Knight) is a symmetric-key block cipher based on the mathematical principles of the Knight's Tour problem and Warnsdorff's Rule. It employs a hybrid architecture, combining a high-performance Rust core with a versatile Nim shell, to provide a unique approach to block-level security.
 
+> [!TIP]
+> **Elevate Your Infrastructure with Faras Pro**
+> While the Standard Edition is an open-source cryptographic research engine, **Faras Pro Enterprise** is engineered for deep-scale industrial security, 6G/V2X clusters, and high-performance financial transactions. **[Request a technical demo](mailto:alhussein.ali@redlayer.ly)** for the Multi-Knight high-speed engine.
+
 ## Technical Innovation: Knight's Tour Dynamics
 
 Traditional ciphers often rely on static permutation boxes. Faras introduces a dynamic, key-dependent bit permutation system modeled after the movement of a chess knight on an 8x8 grid.
