@@ -1,6 +1,9 @@
-# Faras Cipher: Knight's Tour Symmetric Encryption Engine
+<div align="center">
+  <img src="assets/faras_cipher.png" alt="Faras Cipher Hero" width="800">
+  <h1>Faras Cipher: Knight's Tour Symmetric Encryption Engine</h1>
+</div>
 
-![Faras Cipher Hero](assets/faras_cipher.png)
+<br/>
 
 Faras (Arabic for Knight) is a symmetric-key block cipher based on the mathematical principles of the Knight's Tour problem and Warnsdorff's Rule. It employs a hybrid architecture, combining a high-performance Rust core with a versatile Nim shell, to provide a unique approach to block-level security.
 
