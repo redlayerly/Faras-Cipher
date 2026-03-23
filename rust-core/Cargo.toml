@@ -1,0 +1,18 @@
+[package]
+name = "faras-core"
+version = "1.0.0"
+edition = "2021"
+authors = ["Al-Hussein Ali Abdulsalam Al-Sahati <al-hussein_saeid@redlayer.ly>"]
+description = "Faras Cipher Core Engine - C-ABI Compatible"
+license = "MIT"
+
+[lib]
+name = "faras_core"
+crate-type = ["staticlib", "cdylib"]
+
+[dependencies]
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+lto = true
