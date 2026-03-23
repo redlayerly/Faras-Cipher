@@ -1,196 +1,111 @@
-# Building Faras Cipher Standard - Hybrid Edition
+# Faras Cipher: Build and Deployment Guide
 
-This document explains how to build and link the Rust core library with the Nim shell.
+This guide provides technical instructions for compiling the Faras Cipher Standard Hybrid Edition and linking the high-performance Rust core with the Nim command-line interface.
 
 ## Prerequisites
 
-- **Rust**: 1.70 or later
-- **Nim**: 1.6.0 or later
-- **C compiler**: GCC or Clang
+Ensure your development environment meets the following requirements:
 
-## Build Steps
+- Rust: version 1.70.0 or higher
+- Nim: version 1.6.0 or higher
+- C Compiler: GCC (Linux/MinGW) or Clang
+- Cargo: Rust package manager (included with Rust)
 
-### Step 1: Build the Rust Core Library
+## Standard Build Process
+
+The project follows a modular build system where the core engine is compiled first, followed by the CLI wrapper.
+
+### 1. Compile the Rust Core Engine
+Navigate to the `rust-core` directory and build the library in release mode for maximum performance:
 
 ```bash
 cd rust-core
 cargo build --release
 ```
 
-This will create:
-- `libfaras_core.a` (static library)
-- `libfaras_core.so` (shared library on Linux)
-- `faras_core.dll` (shared library on Windows)
-- `libfaras_core.dylib` (shared library on macOS)
+**Output Artifacts:**
+- Windows: `faras_core.dll` and `faras_core.lib`
+- Linux: `libfaras_core.so` and `libfaras_core.a`
+- macOS: `libfaras_core.dylib`
 
-### Step 2: Build the Nim Shell
+### 2. Compile the Nim CLI Wrapper
+Return to the project root and enter the `nim-shell` directory to build the executable:
 
 ```bash
 cd ../nim-shell
 nimble build
 ```
 
-This will create the `faras` executable in the `bin/` directory.
+The resulting `faras` (or `faras.exe`) binary will be located in the `bin/` directory.
 
-### Alternative: Manual Build
+---
 
-If you prefer manual compilation:
+## Technical Linking Specifications
 
-```bash
-# Build Rust library
-cd rust-core
-cargo build --release
-
-# Build Nim (Linux)
-cd ../nim-shell
-nim c -d:release \
-  --passL:"-L../rust-core/target/release" \
-  --passL:"-lfaras_core" \
-  -o:bin/faras \
-  src/main.nim
-
-# Build Nim (Windows)
-nim c -d:release \
-  --passL:"/LIBPATH:../rust-core/target/release" \
-  --passL:"faras_core.lib" \
-  -o:bin/faras.exe \
-  src/main.nim
-```
-
-## Linking Methods
-
-### Static Linking (Recommended for Distribution)
-
-Static linking embeds the Rust library into the Nim executable:
+### Static Linking (Recommended)
+For distributing a single standalone binary without external dependencies, use static linking:
 
 ```bash
-# Linux
-nim c -d:release \
-  --passL:"-L../rust-core/target/release" \
-  --passL:"-lfaras_core" \
-  --passL:"-static" \
-  -o:bin/faras \
-  src/main.nim
-
-# Result: Single executable with no dependencies
+# Example for Linux/Unix
+cd nim-shell
+nim c -d:release --passL:"-L../rust-core/target/release" --passL:"-lfaras_core" --passL:"-static" -o:bin/faras src/main.nim
 ```
 
 ### Dynamic Linking (Development)
-
-Dynamic linking is easier for development:
+For faster iteration during development, use dynamic linking:
 
 ```bash
-nim c -d:release \
-  --passL:"-L../rust-core/target/release" \
-  --passL:"-lfaras_core" \
-  -o:bin/faras \
-  src/main.nim
-
-# Note: libfaras_core.so must be in LD_LIBRARY_PATH
-export LD_LIBRARY_PATH="../rust-core/target/release:$LD_LIBRARY_PATH"
+cd nim-shell
+nim c -d:release --passL:"-L../rust-core/target/release" --passL:"-lfaras_core" -o:bin/faras src/main.nim
 ```
 
-## Project Structure
+> [!NOTE]
+> On Linux, you may need to export the library path:
+> `export LD_LIBRARY_PATH="../rust-core/target/release:$LD_LIBRARY_PATH"`
 
-```
-Faras_Standard_Hybrid_v1.0/
-├── rust-core/              # Rust encryption engine
-│   ├── Cargo.toml
-│   └── src/
-│       └── lib.rs          # C-ABI exports
-├── nim-shell/              # Nim CLI wrapper
-│   ├── faras.nimble
-│   └── src/
-│       └── main.nim        # CLI application
-├── build.md                # This file
-└── README.md
-```
+---
 
-## FFI Interface
+## API and FFI Reference
 
-The Rust core exposes a C-compatible API:
+The Rust core exposes a C-ABI compatible interface for external integration:
 
 ```c
-// Context management
+// Context Initialization
 FarasContext* faras_context_new(const uint8_t* key, int key_len);
 void faras_context_free(FarasContext* ctx);
 
-// Block operations
-int faras_encrypt_block(FarasContext* ctx, 
-                        const uint8_t* plaintext, 
-                        uint8_t* ciphertext);
-int faras_decrypt_block(FarasContext* ctx,
-                        const uint8_t* ciphertext,
-                        uint8_t* plaintext);
+// Core Block Primitives
+int faras_encrypt_block(FarasContext* ctx, const uint8_t* plaintext, uint8_t* ciphertext);
+int faras_decrypt_block(FarasContext* ctx, const uint8_t* ciphertext, uint8_t* plaintext);
 
-// CBC mode
-int faras_cbc_encrypt(FarasContext* ctx,
-                      const uint8_t* plaintext, int plaintext_len,
-                      const uint8_t* iv,
-                      uint8_t* ciphertext, int* ciphertext_len);
-int faras_cbc_decrypt(FarasContext* ctx,
-                      const uint8_t* ciphertext, int ciphertext_len,
-                      const uint8_t* iv,
-                      uint8_t* plaintext, int* plaintext_len);
-
-// Utility
-const char* faras_version();
-int faras_block_size();
+// Cipher Block Chaining (CBC) Mode
+int faras_cbc_encrypt(FarasContext* ctx, const uint8_t* pt, int pt_len, const uint8_t* iv, uint8_t* ct, int* ct_len);
 ```
 
-## Testing
+---
+
+## Verification and Testing
+
+To ensure the integrity of the build, run the integrated test suites:
 
 ```bash
-# Test Rust core
+# Verify Rust Core Engine
 cd rust-core
 cargo test
 
-# Test Nim shell
+# Verify Nim Shell Integration
 cd ../nim-shell
 nimble test
-
-# Manual test
-./bin/faras encrypt-text "Hello World" -k mypassword
 ```
 
-## Troubleshooting
+## Cross-Platform Deployment
 
-### "Library not found" error
+Faras supports compilation for various architectures:
 
-```bash
-# Set library path
-export LD_LIBRARY_PATH="../rust-core/target/release:$LD_LIBRARY_PATH"
+- **ARM/Embedded**: `cargo build --release --target arm-unknown-linux-gnueabihf`
+- **Windows (from Linux)**: `cargo build --release --target x86_64-pc-windows-gnu`
 
-# Or copy library to system path
-sudo cp ../rust-core/target/release/libfaras_core.so /usr/local/lib/
-sudo ldconfig
-```
+---
 
-### "Symbol not found" error
-
-Make sure the Rust library was built with `crate-type = ["staticlib", "cdylib"]` in Cargo.toml.
-
-### Cross-compilation
-
-For cross-compiling to different platforms:
-
-```bash
-# Build for ARM (Raspberry Pi)
-rustup target add arm-unknown-linux-gnueabihf
-cargo build --release --target arm-unknown-linux-gnueabihf
-
-# Build for Windows from Linux
-rustup target add x86_64-pc-windows-gnu
-cargo build --release --target x86_64-pc-windows-gnu
-```
-
-## Performance
-
-Expected performance on modern hardware:
-- Encryption: ~200 MB/s
-- Decryption: ~200 MB/s
-- Key setup: ~50,000 ops/s
-
-## License
-
-MIT License - See LICENSE file for details.
+© 2026 Al-Hussein Ali Abdulsalam Al-Sahati. All rights reserved.
+For enterprise support, contact: alhussein.ali@redlayer.ly
